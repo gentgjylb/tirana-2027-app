@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gent Gjylbegu — Tirana RSC Introduction</title>
+  <!-- Load Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================
+       COLOR PALETTE & DESIGN TOKENS
+       ========================================= */
+    :root {
+      --yellow: #f4e010;
+      --orange: #f4953f;
+      --red: #e93e3a;
+      --bg-dark: #141013;
+      --bg-card: #1f191d;
+      --bg-elevated: #2a2227;
+      --text-main: #f8f5f2;
+      --text-muted: #c2b6bd;
+      --border-subtle: rgba(244, 149, 63, 0.22);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --shadow-glow: 0 0 28px rgba(244, 149, 63, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(244, 224, 16, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 88% 80%, rgba(233, 62, 58, 0.1) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(244, 149, 63, 0.04) 0%, transparent 60%);
+    }
+
+    /* Main Layout Shell */
+    .app-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 1rem 1rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.1rem;
+      min-height: 100vh;
+    }
+
+    /* =========================================
+       HEADER (Clean, no badges or tag pills)
+       ========================================= */
+    .header {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.9rem 1.35rem;
+      background: rgba(31, 25, 29, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .brand-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.35rem, 3vw, 1.85rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, var(--yellow), var(--orange), var(--red));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+
+    .brand-subtitle {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* Progress Counter */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .progress-text {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--yellow);
+      white-space: nowrap;
+    }
+
+    .progress-bar-bg {
+      width: 90px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--yellow), var(--orange), var(--red));
+      border-radius: var(--radius-pill);
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =========================================
+       GAME CANVAS ARENA
+       ========================================= */
+    .game-arena {
+      width: 100%;
+      max-width: 720px;
+      background: var(--bg-card);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 0.75rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), var(--shadow-glow);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .canvas-wrapper {
+      width: 100%;
+      aspect-ratio: 15 / 11;
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #171215;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .controls-hint {
+      margin-top: 0.7rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* =========================================
+       TOUCH / ON-SCREEN D-PAD CONTROLS
+       ========================================= */
+    .controls-panel {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1.5rem;
+      margin-top: 0.15rem;
+      flex-wrap: wrap;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 54px);
+      grid-template-rows: repeat(2, 54px);
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .dpad-btn {
+      background: linear-gradient(145deg, #2d2429, #1b1518);
+      border: 1px solid rgba(244, 149, 63, 0.4);
+      border-radius: 14px;
+      color: var(--yellow);
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+      transition: transform 0.08s ease, background 0.15s ease, box-shadow 0.15s ease;
+      user-select: none;
+    }
+
+    .dpad-btn:active {
+      transform: translateY(2px) scale(0.95);
+      background: linear-gradient(145deg, var(--orange), var(--red));
+      color: #141013;
+      box-shadow: 0 0 16px rgba(244, 149, 63, 0.6);
+    }
+
+    .dpad-up { grid-column: 2; grid-row: 1; }
+    .dpad-left { grid-column: 1; grid-row: 2; }
+    .dpad-down { grid-column: 2; grid-row: 2; }
+    .dpad-right { grid-column: 3; grid-row: 2; }
+
+    .reset-btn {
+      padding: 0.65rem 1.25rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(233, 62, 58, 0.55);
+      background: rgba(233, 62, 58, 0.12);
+      color: #ff8f8c;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .reset-btn:hover {
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 0 16px rgba(233, 62, 58, 0.45);
+    }
+
+    /* =========================================
+       WIN BANNER
+       ========================================= */
+    .win-banner {
+      display: none;
+      width: 100%;
+      max-width: 720px;
+      padding: 0.9rem 1.25rem;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, rgba(244, 224, 16, 0.15), rgba(244, 149, 63, 0.15), rgba(233, 62, 58, 0.15));
+      border: 1px solid var(--yellow);
+      text-align: center;
+      font-size: 0.92rem;
+      color: var(--yellow);
+      font-weight: 600;
+    }
+
+    .win-banner.visible {
+      display: block;
+      animation: popIn 0.4s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* =========================================
+       CLEAN MODAL OVERLAY (No badges or tags)
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 9, 11, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      background: linear-gradient(160deg, #251d22, #181316);
+      border: 2px solid var(--orange);
+      border-radius: 22px;
+      padding: 1.85rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 36px rgba(244, 149, 63, 0.2);
+      transform: translateY(18px) scale(0.96);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-bottom: 0.9rem;
+      padding-right: 2rem;
+      line-height: 1.2;
+    }
+
+    .modal-body {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      line-height: 1.65;
+    }
+
+    .modal-body p {
+      margin-bottom: 0.85rem;
+    }
+
+    .modal-body ul {
+      padding-left: 1.25rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .modal-body li {
+      margin-bottom: 0.5rem;
+    }
+
+    .modal-body strong {
+      color: var(--text-main);
+    }
+
+    .modal-footer {
+      margin-top: 1.5rem;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-primary {
+      padding: 0.65rem 1.4rem;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--yellow), var(--orange), var(--red));
+      color: #141013;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(244, 149, 63, 0.45);
+    }
+
+    .close-x {
+      position: absolute;
+      top: 1.1rem;
+      right: 1.1rem;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+    }
+
+    .close-x:hover {
+      background: rgba(233, 62, 58, 0.3);
+    }
+
+    /* Confetti Layer */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1100;
+    }
+
+    @media (max-width: 600px) {
+      .header {
+        padding: 0.8rem 1rem;
+      }
+      .dpad {
+        grid-template-columns: repeat(3, 52px);
+        grid-template-rows: repeat(2, 52px);
+      }
+      .modal-card {
+        padding: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app-shell">
+    <!-- Clean Header -->
+    <header class="header">
+      <div class="brand-group">
+        <h1 class="brand-title">Gent Gjylbegu - Tirana RSC Introduction</h1>
+        <p class="brand-subtitle">Move the arrows on your keyboard to find out more about me in each checkpoint!</p>
+      </div>
+
+      <div class="progress-wrap">
+        <span class="progress-text" id="progressText">0 / 4</span>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Win Banner -->
+    <div class="win-banner" id="winBanner">
+      Now you know me a bit better! Hopefully, you will get to know me more during Tirana RSC 2027 :). Walk back into any orb to reread a chapter or hit Restart Maze to play again.
+    </div>
+
+    <!-- Labyrinth Canvas Arena -->
+    <main class="game-arena">
+      <div class="canvas-wrapper">
+        <canvas id="mazeCanvas"></canvas>
+      </div>
+      <div class="controls-hint">
+        Move using Arrow Keys, WASD, mobile swipe, or the directional pad below
+      </div>
+    </main>
+
+    <!-- On-Screen Touch D-Pad & Restart -->
+    <section class="controls-panel" aria-label="Directional controls">
+      <div class="dpad">
+        <button class="dpad-btn dpad-up" data-dir="up" aria-label="Move up">▲</button>
+        <button class="dpad-btn dpad-left" data-dir="left" aria-label="Move left">◀</button>
+        <button class="dpad-btn dpad-down" data-dir="down" aria-label="Move down">▼</button>
+        <button class="dpad-btn dpad-right" data-dir="right" aria-label="Move right">▶</button>
+      </div>
+      <button class="reset-btn" id="resetBtn" title="Restart labyrinth">↺ Restart Maze</button>
+    </section>
+  </div>
+
+  <!-- Section Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card" id="modalCard">
+      <button class="close-x" id="modalCloseX" aria-label="Close modal">✕</button>
+      <h2 class="modal-title" id="modalTitle">Title</h2>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button class="btn-primary" id="modalContinueBtn">Continue Exploring</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. PERSONAL DATA FOR THE 4 CHECKPOINTS
+       ========================================================================= */
+    const SECTIONS = {
+      background: {
+        id: 'background',
+        title: 'Who am I?',
+        color: '#f4e010',
+        content: `
+          <p>I am a <strong>problem solver</strong> at heart – whenever and wherever there is a challenge, I am always ready to approach it with a smile on my face :). I currently work as a Junior Project Manager for Siemens Mobility and get to put my Computer Science degree at use, while pursuing a masters degree. My passion for tech has been with me ever since I was a child, and has followed me throughout my entire life, becoming an important aspect of it.</p>
+        `
+      },
+      interests: {
+        id: 'interests',
+        title: 'My Interests',
+        color: '#f4953f',
+        content: `
+          <p>Aside my job, and my current master's studies, I like to breathe a little when I can and practice my hobbies as much as my time allows. I like taking pictures of Tirana with my old digi cam I inherited by my parents, I like cooking, and other than that I am always in for a sidequest around Albania, whether that is hiking or going camping on a random weekend. Aside these, I listen to lots of music and I have ungodly listening hour stats on Spotify – so if you ever need music suggestions, hit me up – I listen anything from white girl music to rap.</p>
+        `
+      },
+      hobbies: {
+        id: 'hobbies',
+        title: 'Baby Gent',
+        color: '#e93e3a',
+        content: `
+          <p>When I was younger, I was really into acting and arts. Up until seventh grade in elementary school, I used to paint, but as I grew older my interests shifted and I haven't painted in ages! As for acting, I would always take part in school plays, but that part of mine now has somewhat shifted into being an active part of organsing game nights or office parties :).</p>
+        `
+      },
+      eyp: {
+        id: 'eyp',
+        title: 'My EYP Journey',
+        color: '#f4e010',
+        content: `
+          <p>My journey in EYP has been anything but a steady journey, I have gone through many different roles – from academic, media, organising, training to jurying – and learnt many new skills these past seven years. What EYP has primarily given me was a space to express and discover myself and what I want my impact in this world to be. As with everything in life, this journey is slowly coming to a close and I am truly thankful for it.</p>
+        `
+      }
+    };
+
+    /* =========================================================================
+       2. MAZE LAYOUT (15 cols x 11 rows)
+       1 = wall, 0 = path
+       ========================================================================= */
+    const COLS = 15;
+    const ROWS = 11;
+    const MAZE = [
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+      [1,0,0,0,1,0,0,0,0,0,1,0,0,0,1],
+      [1,0,1,0,1,0,1,1,1,0,1,0,1,0,1],
+      [1,0,1,0,0,0,0,0,1,0,0,0,1,0,1],
+      [1,0,1,1,1,1,1,0,1,1,1,0,1,0,1],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+      [1,0,1,0,1,1,1,0,1,1,1,1,1,0,1],
+      [1,0,1,0,0,0,1,0,0,0,0,0,1,0,1],
+      [1,0,1,1,1,0,1,0,1,1,1,0,1,0,1],
+      [1,0,0,0,0,0,0,0,1,0,0,0,0,0,1],
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+    ];
+
+    const START_POS = { x: 7, y: 5 };
+
+    const CHECKPOINTS = [
+      { id: 'background', x: 1,  y: 1, color: '#f4e010', label: '1' },
+      { id: 'interests',  x: 13, y: 1, color: '#f4953f', label: '2' },
+      { id: 'hobbies',    x: 1,  y: 9, color: '#e93e3a', label: '3' },
+      { id: 'eyp',        x: 13, y: 9, color: '#f4e010', label: '4' }
+    ];
+
+    /* =========================================================================
+       3. GAME STATE & RENDERING
+       ========================================================================= */
+    const canvas = document.getElementById('mazeCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let player = { x: START_POS.x, y: START_POS.y, drawX: START_POS.x, drawY: START_POS.y };
+    let unlocked = new Set();
+    let activeModalId = null;
+    let cellSize = 40;
+    let animFrame = 0;
+
+    // Responsive HiDPI canvas scaling
+    function resizeCanvas() {
+      const wrapper = canvas.parentElement;
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cellSize = Math.min(rect.width / COLS, rect.height / ROWS);
+    }
+
+    function drawMaze() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      const offsetX = (w - COLS * cellSize) / 2;
+      const offsetY = (h - ROWS * cellSize) / 2;
+
+      // Floor background
+      ctx.fillStyle = '#181316';
+      ctx.fillRect(offsetX, offsetY, COLS * cellSize, ROWS * cellSize);
+
+      // Draw walls and subtle path dots
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const px = offsetX + c * cellSize;
+          const py = offsetY + r * cellSize;
+
+          if (MAZE[r][c] === 1) {
+            ctx.fillStyle = '#2d2328';
+            roundRect(ctx, px + 2, py + 2, cellSize - 4, cellSize - 4, 6);
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(244, 149, 63, 0.28)';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = 'rgba(244, 224, 16, 0.08)';
+            ctx.beginPath();
+            ctx.arc(px + cellSize / 2, py + cellSize / 2, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // Draw glowing checkpoint orbs
+      const pulse = Math.sin(animFrame * 0.07) * 0.14 + 1;
+      CHECKPOINTS.forEach((cp) => {
+        const cx = offsetX + (cp.x + 0.5) * cellSize;
+        const cy = offsetY + (cp.y + 0.5) * cellSize;
+        const isDone = unlocked.has(cp.id);
+        const radius = cellSize * 0.31 * (isDone ? 0.92 : pulse);
+
+        const grad = ctx.createRadialGradient(cx, cy, radius * 0.1, cx, cy, radius * 1.9);
+        if (cp.id === 'eyp') {
+          grad.addColorStop(0, 'rgba(244, 224, 16, 0.9)');
+          grad.addColorStop(0.5, 'rgba(233, 62, 58, 0.45)');
+          grad.addColorStop(1, 'rgba(233, 62, 58, 0)');
+        } else {
+          grad.addColorStop(0, hexToRgba(cp.color, isDone ? 0.55 : 0.85));
+          grad.addColorStop(1, hexToRgba(cp.color, 0));
+        }
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        if (cp.id === 'eyp') {
+          const coreGrad = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+          coreGrad.addColorStop(0, '#f4e010');
+          coreGrad.addColorStop(0.5, '#f4953f');
+          coreGrad.addColorStop(1, '#e93e3a');
+          ctx.fillStyle = coreGrad;
+        } else {
+          ctx.fillStyle = cp.color;
+        }
+        ctx.fill();
+
+        ctx.fillStyle = '#141013';
+        ctx.font = `800 ${Math.max(11, Math.floor(cellSize * 0.34))}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(isDone ? '✓' : cp.label, cx, cy + 1);
+      });
+
+      // Smooth player movement interpolation
+      player.drawX += (player.x - player.drawX) * 0.28;
+      player.drawY += (player.y - player.drawY) * 0.28;
+
+      const px = offsetX + (player.drawX + 0.5) * cellSize;
+      const py = offsetY + (player.drawY + 0.5) * cellSize;
+      const pRadius = cellSize * 0.28;
+
+      const pGrad = ctx.createRadialGradient(px, py, 2, px, py, pRadius * 2.1);
+      pGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+      pGrad.addColorStop(0.45, 'rgba(244, 224, 16, 0.6)');
+      pGrad.addColorStop(1, 'rgba(244, 149, 63, 0)');
+      ctx.fillStyle = pGrad;
+      ctx.beginPath();
+      ctx.arc(px, py, pRadius * 2.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(px, py, pRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#f4953f';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      animFrame++;
+      requestAnimationFrame(drawMaze);
+    }
+
+    function roundRect(context, x, y, w, h, r) {
+      context.beginPath();
+      context.moveTo(x + r, y);
+      context.arcTo(x + w, y, x + w, y + h, r);
+      context.arcTo(x + w, y + h, x, y + h, r);
+      context.arcTo(x, y + h, x, y, r);
+      context.arcTo(x, y, x + w, y, r);
+      context.closePath();
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const r = parseInt(clean.substring(0, 2), 16);
+      const g = parseInt(clean.substring(2, 4), 16);
+      const b = parseInt(clean.substring(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    /* =========================================================================
+       4. MOVEMENT & CONTROLS
+       ========================================================================= */
+    function movePlayer(dx, dy) {
+      if (activeModalId) return;
+
+      const nx = player.x + dx;
+      const ny = player.y + dy;
+
+      if (ny < 0 || ny >= ROWS || nx < 0 || nx >= COLS) return;
+      if (MAZE[ny][nx] === 1) return;
+
+      player.x = nx;
+      player.y = ny;
+
+      const hit = CHECKPOINTS.find((cp) => cp.x === player.x && cp.y === player.y);
+      if (hit) {
+        openSectionModal(hit.id);
+      }
+    }
+
+    // Keyboard controls
+    window.addEventListener('keydown', (e) => {
+      if (activeModalId) {
+        if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+          closeModal();
+        }
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(key)) {
+        e.preventDefault();
+      }
+      if (key === 'arrowup' || key === 'w') movePlayer(0, -1);
+      if (key === 'arrowdown' || key === 's') movePlayer(0, 1);
+      if (key === 'arrowleft' || key === 'a') movePlayer(-1, 0);
+      if (key === 'arrowright' || key === 'd') movePlayer(1, 0);
+    });
+
+    // D-pad buttons
+    document.querySelectorAll('.dpad-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const dir = btn.dataset.dir;
+        if (dir === 'up') movePlayer(0, -1);
+        if (dir === 'down') movePlayer(0, 1);
+        if (dir === 'left') movePlayer(-1, 0);
+        if (dir === 'right') movePlayer(1, 0);
+      });
+    });
+
+    // Mobile swipe gestures
+    let touchStartX = 0;
+    let touchStartY = 0;
+    canvas.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+    }, { passive: true });
+
+    canvas.addEventListener('touchend', (e) => {
+      if (!e.changedTouches.length) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touchStartX;
+      const dy = t.clientY - touchStartY;
+      const threshold = 24;
+
+      if (Math.abs(dx) < threshold && Math.abs(dy) < threshold) return;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        movePlayer(dx > 0 ? 1 : -1, 0);
+      } else {
+        movePlayer(0, dy > 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    // Restart button
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      player.x = START_POS.x;
+      player.y = START_POS.y;
+      unlocked.clear();
+      updateProgressUI();
+      document.getElementById('winBanner').classList.remove('visible');
+    });
+
+    /* =========================================================================
+       5. MODAL & PROGRESS TRACKER
+       ========================================================================= */
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalCard = document.getElementById('modalCard');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+
+    function openSectionModal(id) {
+      const data = SECTIONS[id];
+      if (!data) return;
+
+      activeModalId = id;
+      const isNew = !unlocked.has(id);
+      unlocked.add(id);
+      updateProgressUI();
+
+      modalCard.style.borderColor = data.color;
+      modalTitle.textContent = data.title;
+      modalTitle.style.color = data.color === '#f4e010' ? '#f4e010' : '#f8f5f2';
+      modalBody.innerHTML = data.content;
+
+      modalBackdrop.classList.add('open');
+
+      if (isNew && unlocked.size === 4) {
+        launchConfetti();
+        document.getElementById('winBanner').classList.add('visible');
+      }
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove('open');
+      activeModalId = null;
+    }
+
+    document.getElementById('modalCloseX').addEventListener('click', closeModal);
+    document.getElementById('modalContinueBtn').addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    function updateProgressUI() {
+      const count = unlocked.size;
+      document.getElementById('progressText').textContent = `${count} / 4`;
+      document.getElementById('progressBar').style.width = `${(count / 4) * 100}%`;
+    }
+
+    /* =========================================================================
+       6. CONFETTI CELEBRATION
+       ========================================================================= */
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let particles = [];
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function launchConfetti() {
+      resizeConfetti();
+      const colors = ['#f4e010', '#f4953f', '#e93e3a', '#ffffff'];
+      particles = [];
+      for (let i = 0; i < 130; i++) {
+        particles.push({
+          x: window.innerWidth / 2 + (Math.random() - 0.5) * 180,
+          y: window.innerHeight * 0.45,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.85) * 15,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 10,
+          life: 140
+        });
+      }
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles = particles.filter((p) => p.life > 0);
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35;
+        p.rotation += p.rotSpeed;
+        p.life -= 1;
+
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rotation * Math.PI) / 180);
+        cCtx.globalAlpha = Math.max(0, p.life / 140);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        cCtx.restore();
+      });
+
+      if (particles.length > 0) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    /* =========================================================================
+       7. INITIALIZATION
+       ========================================================================= */
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      resizeConfetti();
+    });
+
+    window.onload = function () {
+      resizeCanvas();
+      resizeConfetti();
+      drawMaze();
+    };
+  </script>
+</body>
+</html>
